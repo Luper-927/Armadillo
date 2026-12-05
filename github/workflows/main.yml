@@ -1,0 +1,29 @@
+name: phase0-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out this synthetic-only repository
+        uses: actions/checkout@v4
+
+      - name: Run the probe
+        run: python3 probe.py --label github-actions --outdir out
+
+      - name: Print the full report so it can be copied from the log
+        if: always()
+        run: cat out/probe_report_github-actions.json
+
+      - name: Keep the report as a downloadable artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-report
+          path: out/
