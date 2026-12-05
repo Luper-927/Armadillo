@@ -65,21 +65,4 @@ jobs:
             expect_out docker_mount_readable_in_container synthetic timeout 60 docker run --rm -v "$RUNNER_TEMP/ws:/w:ro" "$IMG" cat /w/file.txt
             expect_fail docker_readonly_mount_blocks_writes timeout 60 docker run --rm -v "$RUNNER_TEMP/ws:/w:ro" "$IMG" sh -c 'echo x > /w/new.txt'
           else
-            record docker_pull_public_image FAIL "could not pull $IMG; container tests not run"
-          fi
-          if command -v podman >/dev/null 2>&1; then
-            expect_out podman_run_hello probe-ok timeout 240 podman run --rm "docker.io/library/$IMG" echo probe-ok
-            expect_fail podman_network_none_blocks_internet timeout 120 podman run --rm --network none "docker.io/library/$IMG" wget -T 3 -q -O- http://example.com
-          else
-            record podman_run_hello ABSENT "podman not found"
-          fi
-          echo
-          echo "=== RESULTS ==="
-          cat results.txt
-
-      - name: Keep the results as a downloadable artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: container-test-results
-          path: results.txt
+            record docker_pull_public_image FAIL "could
